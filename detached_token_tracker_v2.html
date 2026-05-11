@@ -1,0 +1,337 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Teko:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+  *{box-sizing:border-box;margin:0;padding:0;}
+  :root{
+    --dark:#2D6B4A;--mid:#3D8B62;--light:#7DCCA0;--pale:#B8E8CC;--mint:#D8F2E4;--fog:#EEF9F3;
+    --text-on-dark:#D8F2E4;--text-on-light:#1C4A31;--muted-on-dark:#8ECFAA;--muted-on-light:#3D7A55;
+    --card-bg:#FFFFFF;--surface:#EEF9F3;--border:#A8D8BC;--borderdim:#C8EDD8;
+    --corrupt-dark:#7A2D2D;--corrupt-mid:#C0392B;--corrupt-light:#F9EBEB;--corrupt-border:#E8AAAA;
+  }
+  body{background:var(--fog);color:var(--text-on-light);font-family:'DM Mono',monospace;min-height:100vh;}
+  #app{max-width:620px;margin:0 auto;padding:0 0 3rem;}
+
+  .hero{background:var(--dark);padding:2rem 1.5rem 1.5rem;margin-bottom:1.5rem;text-align:center;position:relative;overflow:hidden;}
+  .hero::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--dark) 0%,var(--light) 100%);opacity:0.45;pointer-events:none;}
+  .logo{font-family:'Teko',sans-serif;font-size:52px;font-weight:700;letter-spacing:8px;color:#fff;line-height:1;position:relative;z-index:1;}
+  .subtitle{font-size:10px;letter-spacing:3px;color:var(--pale);text-transform:uppercase;position:relative;z-index:1;margin-top:4px;}
+
+  .inner{padding:0 1rem;}
+
+  .section-label{font-size:10px;letter-spacing:2px;color:var(--muted-on-light);text-transform:uppercase;margin-bottom:8px;}
+
+  .corruption-panel{background:var(--dark);border-radius:12px;padding:1rem 1.25rem;margin-bottom:1.5rem;position:relative;overflow:hidden;}
+  .corruption-panel::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--dark) 0%,var(--mid) 100%);opacity:0.6;pointer-events:none;}
+  .corruption-inner{position:relative;z-index:1;}
+  .corruption-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+  .corruption-title{font-family:'Teko',sans-serif;font-size:20px;font-weight:600;letter-spacing:2px;color:#FFAAAA;}
+  .corruption-value{font-family:'Teko',sans-serif;font-size:30px;font-weight:700;color:#FFAAAA;}
+  .meter-track{width:100%;height:12px;background:rgba(255,255,255,0.15);border-radius:999px;overflow:hidden;margin-bottom:12px;border:1px solid rgba(255,150,150,0.3);}
+  .meter-fill{height:100%;background:#E24B4A;border-radius:999px;transition:width 0.35s ease;min-width:0;}
+  .corruption-controls{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .btn-corrupt5{background:rgba(255,255,255,0.12);border:1px solid rgba(255,150,150,0.4);border-radius:8px;padding:10px;font-family:'Teko',sans-serif;font-size:20px;font-weight:600;color:#FFCCCC;cursor:pointer;letter-spacing:1px;transition:background 0.12s,transform 0.1s;text-align:center;}
+  .btn-corrupt5:hover{background:rgba(255,255,255,0.2);transform:translateY(-1px);}
+  .btn-corrupt5:active{transform:scale(0.97);}
+  .corrupt-custom{background:rgba(255,255,255,0.1);border:1px solid rgba(255,150,150,0.4);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:5px;}
+  .corrupt-custom label{font-size:10px;letter-spacing:1px;color:#FFAAAA;text-transform:uppercase;}
+  .corrupt-custom .inner-row{display:flex;gap:6px;}
+  .corrupt-custom input{flex:1;background:rgba(255,255,255,0.12);border:1px solid rgba(255,150,150,0.4);border-radius:6px;padding:5px 8px;font-family:'Teko',sans-serif;font-size:20px;color:#fff;outline:none;width:100%;transition:border-color 0.15s;}
+  .corrupt-custom input::placeholder{color:rgba(255,180,180,0.5);}
+  .corrupt-custom input:focus{border-color:#FFAAAA;}
+  .btn-corrupt-apply{background:#E24B4A;color:#fff;border:none;border-radius:6px;padding:5px 12px;font-family:'Teko',sans-serif;font-size:18px;font-weight:700;cursor:pointer;transition:opacity 0.15s;white-space:nowrap;}
+  .btn-corrupt-apply:hover{opacity:0.85;}
+  .btn-corrupt-reset{background:none;border:none;font-size:10px;letter-spacing:1px;color:rgba(255,180,180,0.6);cursor:pointer;text-align:right;padding:0;margin-top:4px;font-family:'DM Mono',monospace;}
+  .btn-corrupt-reset:hover{color:#FFAAAA;}
+
+  .player-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:1rem;}
+  .player-btn{background:var(--card-bg);border:1px solid var(--borderdim);border-radius:8px;padding:10px 6px;cursor:pointer;transition:all 0.15s;text-align:center;font-family:'DM Mono',monospace;font-size:12px;color:var(--text-on-light);display:flex;flex-direction:column;align-items:center;gap:4px;}
+  .player-btn:hover{border-color:var(--border);background:var(--mint);}
+  .player-btn.selected{border-color:var(--mid);background:var(--mint);color:var(--dark);}
+  .player-btn .avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Teko',sans-serif;font-size:16px;font-weight:600;}
+  .player-btn .p-name{font-size:11px;}
+
+  .add-player-row{display:flex;gap:8px;margin-bottom:1.5rem;}
+  .add-player-row input{flex:1;background:var(--card-bg);border:1px solid var(--border);border-radius:8px;padding:10px 12px;font-family:'DM Mono',monospace;font-size:13px;color:var(--text-on-light);outline:none;transition:border-color 0.15s;}
+  .add-player-row input:focus{border-color:var(--mid);}
+  .add-player-row input::placeholder{color:var(--muted-on-light);}
+  .btn-add{background:var(--dark);color:#fff;border:none;border-radius:8px;padding:10px 16px;font-family:'Teko',sans-serif;font-size:18px;font-weight:600;letter-spacing:1px;cursor:pointer;transition:opacity 0.15s;}
+  .btn-add:hover{opacity:0.85;}
+
+  .btn-start{width:100%;background:var(--dark);color:#fff;border:none;border-radius:10px;padding:14px;font-family:'Teko',sans-serif;font-size:24px;font-weight:700;letter-spacing:3px;cursor:pointer;transition:opacity 0.15s,transform 0.1s;margin-bottom:1.5rem;}
+  .btn-start:hover{opacity:0.9;transform:translateY(-1px);}
+  .btn-start:disabled{opacity:0.3;cursor:not-allowed;transform:none;}
+
+  .player-badge{display:flex;align-items:center;gap:10px;background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:12px 16px;margin-bottom:1.25rem;}
+  .player-badge .avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Teko',sans-serif;font-size:20px;font-weight:600;}
+  .player-badge .pname{font-size:11px;color:var(--muted-on-light);letter-spacing:1px;}
+  .player-badge .change-btn{margin-left:auto;background:none;border:1px solid var(--border);border-radius:6px;color:var(--muted-on-light);font-family:'DM Mono',monospace;font-size:10px;letter-spacing:1px;padding:5px 10px;cursor:pointer;transition:all 0.15s;}
+  .player-badge .change-btn:hover{border-color:var(--mid);color:var(--dark);}
+
+  .token-display{text-align:center;margin-bottom:1.25rem;padding:1.5rem 0;border-top:1px solid var(--borderdim);border-bottom:1px solid var(--borderdim);position:relative;overflow:hidden;}
+  .token-label{font-size:10px;letter-spacing:3px;color:var(--muted-on-light);margin-bottom:4px;text-transform:uppercase;}
+  .token-count{font-family:'Teko',sans-serif;font-size:88px;font-weight:700;color:var(--dark);line-height:1;}
+  .token-count.bump{animation:bump 0.2s ease;}
+  @keyframes bump{0%{transform:scale(1);}50%{transform:scale(1.06);}100%{transform:scale(1);}}
+  .delta-flash{position:absolute;right:20px;top:50%;transform:translateY(-50%);font-family:'Teko',sans-serif;font-size:28px;font-weight:600;color:var(--mid);opacity:0;pointer-events:none;}
+  .delta-flash.show{animation:flashUp 0.7s ease forwards;}
+  @keyframes flashUp{0%{opacity:1;transform:translateY(-30%);}100%{opacity:0;transform:translateY(-80%);}}
+
+  .controls{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:1rem;}
+  .btn-plus5{background:var(--dark);border:none;border-radius:10px;padding:16px;font-family:'Teko',sans-serif;font-size:26px;font-weight:600;color:#fff;cursor:pointer;letter-spacing:2px;transition:all 0.12s;text-align:center;}
+  .btn-plus5:hover{background:var(--mid);transform:translateY(-1px);}
+  .btn-plus5:active{transform:scale(0.97);}
+  .custom-add-box{background:var(--card-bg);border:1px solid var(--border);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;}
+  .custom-add-box label{font-size:10px;letter-spacing:1px;color:var(--muted-on-light);}
+  .custom-add-box .inner-row{display:flex;gap:6px;}
+  .custom-add-box input{flex:1;background:var(--mint);border:1px solid var(--border);border-radius:6px;padding:6px 10px;font-family:'Teko',sans-serif;font-size:22px;color:var(--text-on-light);outline:none;width:100%;transition:border-color 0.15s;}
+  .custom-add-box input:focus{border-color:var(--mid);}
+  .btn-apply{background:var(--dark);color:#fff;border:none;border-radius:6px;padding:6px 14px;font-family:'Teko',sans-serif;font-size:20px;font-weight:700;cursor:pointer;transition:opacity 0.15s;white-space:nowrap;}
+  .btn-apply:hover{opacity:0.85;}
+
+  .btn-reset-score{width:100%;background:none;border:1px solid var(--borderdim);border-radius:8px;color:var(--muted-on-light);font-family:'DM Mono',monospace;font-size:11px;letter-spacing:1px;padding:8px;cursor:pointer;transition:all 0.15s;margin-bottom:1.5rem;}
+  .btn-reset-score:hover{background:var(--mint);border-color:var(--border);color:var(--dark);}
+
+  .board-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+  .board-title{font-family:'Teko',sans-serif;font-size:20px;font-weight:600;letter-spacing:3px;color:var(--dark);}
+  .sync-dot{width:7px;height:7px;border-radius:50%;background:var(--mid);animation:pulse 2s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:0.3;}}
+
+  .board-row{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:8px;margin-bottom:6px;background:var(--card-bg);border:1px solid var(--borderdim);transition:border-color 0.2s;}
+  .board-row.me{border-color:var(--mid);background:var(--mint);}
+  .board-row.rank-1{border-color:var(--light);}
+  .rank-num{font-family:'Teko',sans-serif;font-size:20px;font-weight:700;color:var(--muted-on-light);min-width:24px;text-align:center;}
+  .rank-1 .rank-num{color:var(--dark);}
+  .board-row .avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Teko',sans-serif;font-size:15px;font-weight:600;flex-shrink:0;}
+  .board-name{flex:1;font-size:13px;letter-spacing:0.5px;color:var(--text-on-light);}
+  .board-score{font-family:'Teko',sans-serif;font-size:24px;font-weight:600;color:var(--dark);letter-spacing:1px;}
+  .empty-board{text-align:center;color:var(--muted-on-light);font-size:12px;padding:2rem;border:1px dashed var(--border);border-radius:8px;}
+</style>
+
+<div id="app">
+  <div class="hero">
+    <div class="logo">DETACHED</div>
+    <div class="subtitle">Token Score Tracker</div>
+  </div>
+
+  <div class="inner">
+    <div class="corruption-panel">
+      <div class="corruption-inner">
+        <div class="corruption-header">
+          <span class="corruption-title"><i class="ti ti-virus" aria-hidden="true" style="font-size:18px;vertical-align:-2px;margin-right:6px;"></i>Corruption Meter</span>
+          <span class="corruption-value" id="corrupt-val">0</span>
+        </div>
+        <div class="meter-track"><div class="meter-fill" id="meter-fill" style="width:0%"></div></div>
+        <div class="corruption-controls">
+          <button class="btn-corrupt5" id="corrupt-plus5">+ 5<br><span style="font-size:11px;letter-spacing:2px;opacity:0.6;">INTERVAL</span></button>
+          <div class="corrupt-custom">
+            <label>Custom add</label>
+            <div class="inner-row">
+              <input type="number" id="corrupt-custom-input" placeholder="0" min="0" max="99999" />
+              <button class="btn-corrupt-apply" id="corrupt-apply">ADD</button>
+            </div>
+          </div>
+        </div>
+        <div style="text-align:right;margin-top:6px;">
+          <button class="btn-corrupt-reset" id="corrupt-reset">reset to 0</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="setup-screen">
+      <div class="section-label">Select or add player</div>
+      <div class="player-grid" id="player-grid"></div>
+      <div class="add-player-row">
+        <input type="text" id="new-player-input" placeholder="New player name..." maxlength="16" />
+        <button class="btn-add" id="add-player-btn">ADD</button>
+      </div>
+      <button class="btn-start" id="start-btn" disabled>PLAY AS SELECTED</button>
+      <div class="board-header">
+        <span class="board-title">Leaderboard</span>
+        <div class="sync-dot"></div>
+      </div>
+      <div id="leaderboard-setup"></div>
+    </div>
+
+    <div id="game-screen" style="display:none;">
+      <div class="player-badge">
+        <div class="avatar" id="badge-avatar"></div>
+        <div>
+          <div id="badge-name" style="font-size:15px;font-weight:500;letter-spacing:1px;color:var(--text-on-light);"></div>
+          <div class="pname">Playing now</div>
+        </div>
+        <button class="change-btn" id="change-player-btn">Change</button>
+      </div>
+      <div class="token-display">
+        <div class="token-label">Tokens</div>
+        <div class="token-count" id="token-count">0</div>
+        <div class="delta-flash" id="delta-flash">+5</div>
+      </div>
+      <div class="controls">
+        <button class="btn-plus5" id="plus5-btn">+ 5<br><span style="font-size:11px;letter-spacing:2px;opacity:0.7;">INTERVAL</span></button>
+        <div class="custom-add-box">
+          <label>Custom add</label>
+          <div class="inner-row">
+            <input type="number" id="custom-input" placeholder="0" min="0" max="99999" />
+            <button class="btn-apply" id="custom-apply">ADD</button>
+          </div>
+        </div>
+      </div>
+      <button class="btn-reset-score" id="reset-score-btn">reset my score to 0</button>
+      <div class="board-header">
+        <span class="board-title">Leaderboard</span>
+        <div class="sync-dot"></div>
+      </div>
+      <div id="leaderboard-game"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const AVATARCOLS=[
+    {bg:'#C8EDD8',text:'#1C4A31'},{bg:'#B8E8CC',text:'#2D6B4A'},
+    {bg:'#D4EAF0',text:'#1A4A5A'},{bg:'#EAE8D4',text:'#4A4A1A'},
+    {bg:'#EAD4D4',text:'#4A1A1A'},{bg:'#D4D4EA',text:'#1A1A4A'},
+    {bg:'#EAD4EA',text:'#4A1A4A'},{bg:'#D4EAD4',text:'#1A4A1A'},
+  ];
+  const DEFAULTS=['Alice','Bob','Carol','Dave','Eve','Finn'];
+  let players=[],scores={},corruption=0,currentPlayer=null,syncInterval=null;
+
+  function colorFor(n){let h=0;for(let c of n)h=(h*31+c.charCodeAt(0))&0xFFFFFF;return AVATARCOLS[Math.abs(h)%AVATARCOLS.length];}
+  function initials(n){return n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();}
+  function makeAvatar(name,size){
+    const col=colorFor(name),el=document.createElement('div');
+    el.className='avatar';el.style.background=col.bg;el.style.color=col.text;
+    el.style.border='1px solid '+col.text+'44';
+    if(size){el.style.width=size+'px';el.style.height=size+'px';}
+    el.textContent=initials(name);return el;
+  }
+
+  async function loadState(){
+    try{const r=await window.storage.get('det_players');if(r&&r.value)players=JSON.parse(r.value);else players=[...DEFAULTS];}catch{players=[...DEFAULTS];}
+    try{const r=await window.storage.get('det_scores',true);if(r&&r.value)scores=JSON.parse(r.value);}catch{}
+    try{const r=await window.storage.get('det_corruption',true);if(r&&r.value)corruption=parseInt(r.value)||0;}catch{}
+  }
+  async function savePlayers(){await window.storage.set('det_players',JSON.stringify(players));}
+  async function saveScore(n,v){scores[n]=v;await window.storage.set('det_scores',JSON.stringify(scores),true);}
+  async function saveCorruption(v){corruption=v;await window.storage.set('det_corruption',String(v),true);}
+
+  function updateCorruptUI(){
+    document.getElementById('corrupt-val').textContent=Math.round(corruption).toLocaleString();
+    const pct=corruption>0?Math.max(3,Math.min(100,(corruption/100)*100)):0;
+    document.getElementById('meter-fill').style.width=pct+'%';
+  }
+
+  async function addCorruption(amt){await saveCorruption(Math.max(0,corruption+amt));updateCorruptUI();}
+
+  function renderPlayerGrid(){
+    const grid=document.getElementById('player-grid');grid.innerHTML='';
+    players.forEach(name=>{
+      const btn=document.createElement('button');
+      btn.className='player-btn'+(currentPlayer===name?' selected':'');
+      btn.appendChild(makeAvatar(name));
+      const nm=document.createElement('span');nm.className='p-name';nm.textContent=name;btn.appendChild(nm);
+      btn.addEventListener('click',()=>{
+        currentPlayer=name;
+        document.querySelectorAll('.player-btn').forEach(b=>b.classList.remove('selected'));
+        btn.classList.add('selected');
+        document.getElementById('start-btn').disabled=false;
+      });
+      grid.appendChild(btn);
+    });
+  }
+
+  function renderLeaderboard(id){
+    const container=document.getElementById(id);if(!container)return;
+    const sorted=players.map(n=>({name:n,score:scores[n]||0})).sort((a,b)=>b.score-a.score);
+    if(sorted.every(e=>e.score===0)){container.innerHTML='<div class="empty-board">No scores yet. Start playing!</div>';return;}
+    container.innerHTML='';
+    sorted.forEach((entry,i)=>{
+      const row=document.createElement('div');
+      row.className='board-row'+(i===0?' rank-1':'')+(entry.name===currentPlayer?' me':'');
+      const rank=document.createElement('div');rank.className='rank-num';rank.textContent=i===0?'★':i+1;row.appendChild(rank);
+      row.appendChild(makeAvatar(entry.name,32));
+      const nm=document.createElement('div');nm.className='board-name';nm.textContent=entry.name;row.appendChild(nm);
+      const sc=document.createElement('div');sc.className='board-score';sc.textContent=Math.round(entry.score).toLocaleString();row.appendChild(sc);
+      container.appendChild(row);
+    });
+  }
+
+  function showDelta(val){
+    const el=document.getElementById('delta-flash');
+    el.textContent='+'+val;el.className='delta-flash';void el.offsetWidth;el.className='delta-flash show';
+  }
+
+  async function addTokens(amount){
+    if(!currentPlayer)return;
+    const next=(scores[currentPlayer]||0)+amount;
+    document.getElementById('token-count').textContent=Math.round(next);
+    const tc=document.getElementById('token-count');tc.classList.remove('bump');void tc.offsetWidth;tc.classList.add('bump');
+    showDelta(amount);renderLeaderboard('leaderboard-game');
+    await saveScore(currentPlayer,next);
+  }
+
+  async function refreshScores(){
+    try{const r=await window.storage.get('det_scores',true);if(r&&r.value)scores=JSON.parse(r.value);}catch{}
+    try{const r=await window.storage.get('det_corruption',true);if(r&&r.value){corruption=parseInt(r.value)||0;updateCorruptUI();}}catch{}
+    const gs=document.getElementById('game-screen');
+    if(gs.style.display!=='none'){
+      renderLeaderboard('leaderboard-game');
+      if(currentPlayer)document.getElementById('token-count').textContent=Math.round(scores[currentPlayer]||0);
+    }else{renderLeaderboard('leaderboard-setup');}
+  }
+
+  function enterGame(){
+    if(!currentPlayer)return;
+    document.getElementById('setup-screen').style.display='none';
+    document.getElementById('game-screen').style.display='block';
+    const ba=document.getElementById('badge-avatar');
+    const col=colorFor(currentPlayer);
+    ba.style.background=col.bg;ba.style.color=col.text;ba.style.border='1px solid '+col.text+'44';ba.textContent=initials(currentPlayer);
+    document.getElementById('badge-name').textContent=currentPlayer;
+    document.getElementById('token-count').textContent=Math.round(scores[currentPlayer]||0);
+    renderLeaderboard('leaderboard-game');
+    if(syncInterval)clearInterval(syncInterval);
+    syncInterval=setInterval(refreshScores,3000);
+  }
+
+  function exitGame(){
+    document.getElementById('setup-screen').style.display='block';
+    document.getElementById('game-screen').style.display='none';
+    if(syncInterval)clearInterval(syncInterval);
+    renderPlayerGrid();renderLeaderboard('leaderboard-setup');
+    syncInterval=setInterval(refreshScores,5000);
+  }
+
+  async function init(){
+    await loadState();updateCorruptUI();renderPlayerGrid();renderLeaderboard('leaderboard-setup');
+    document.getElementById('corrupt-plus5').addEventListener('click',()=>addCorruption(5));
+    document.getElementById('corrupt-apply').addEventListener('click',()=>{
+      const v=parseInt(document.getElementById('corrupt-custom-input').value);
+      if(isNaN(v)||v<=0)return;addCorruption(v);document.getElementById('corrupt-custom-input').value='';
+    });
+    document.getElementById('corrupt-custom-input').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('corrupt-apply').click();});
+    document.getElementById('corrupt-reset').addEventListener('click',()=>saveCorruption(0).then(updateCorruptUI));
+    document.getElementById('add-player-btn').addEventListener('click',async()=>{
+      const inp=document.getElementById('new-player-input');const name=inp.value.trim();
+      if(!name||players.includes(name))return;players.push(name);await savePlayers();inp.value='';renderPlayerGrid();
+    });
+    document.getElementById('new-player-input').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('add-player-btn').click();});
+    document.getElementById('start-btn').addEventListener('click',enterGame);
+    document.getElementById('change-player-btn').addEventListener('click',exitGame);
+    document.getElementById('plus5-btn').addEventListener('click',()=>addTokens(5));
+    document.getElementById('custom-apply').addEventListener('click',()=>{
+      const v=parseInt(document.getElementById('custom-input').value);
+      if(isNaN(v)||v<=0)return;addTokens(v);document.getElementById('custom-input').value='';
+    });
+    document.getElementById('custom-input').addEventListener('keydown',e=>{if(e.key==='Enter')document.getElementById('custom-apply').click();});
+    document.getElementById('reset-score-btn').addEventListener('click',async()=>{
+      if(!currentPlayer)return;scores[currentPlayer]=0;
+      document.getElementById('token-count').textContent='0';
+      renderLeaderboard('leaderboard-game');await saveScore(currentPlayer,0);
+    });
+    syncInterval=setInterval(refreshScores,5000);
+  }
+  init();
+})();
+</script>
